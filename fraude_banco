@@ -1,0 +1,53 @@
+import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
+
+# 1. SIMULAÇÃO DE BASE DE DADOS BANCÁRIA
+# Vamos criar um "histórico" de transações para treinar a IA.
+# Características (Features): Valor da compra, Distância do local habitual (km), Hora do dia (0-23h)
+# Alvo (Target): 1 = Fraude, 0 = Transação Legítima
+dados = {
+    'valor_transacao': [15.50, 200.00, 5500.00, 10.00, 8500.00, 50.00, 120.00, 9500.00, 30.00, 10000.00],
+    'distancia_km':    [2,     5,      500,     1,     1000,    10,    3,      2000,    5,     1500],
+    'hora_dia':        [14,    18,     2,       9,     3,       11,    15,     4,       20,    2],
+    'fraude':          [0,     0,      1,       0,     1,       0,     0,      1,       0,     1] 
+}
+
+# Criando um DataFrame (tabela de dados)
+df = pd.DataFrame(dados)
+
+# 2. SEPARAÇÃO DOS DADOS
+# X: O que a IA vai analisar (as características da transação)
+# y: O que a IA precisa adivinhar (se é fraude ou não)
+X = df[['valor_transacao', 'distancia_km', 'hora_dia']]
+y = df['fraude']
+
+# 3. TREINAMENTO DA INTELIGÊNCIA ARTIFICIAL
+print("--- Iniciando o treinamento da IA (Random Forest) ---")
+modelo_ia = RandomForestClassifier(random_state=42)
+
+# O comando .fit() é onde a "mágica" acontece. A IA estuda o histórico e aprende os padrões.
+modelo_ia.fit(X, y)
+print("[✓] Modelo treinado com sucesso!\n")
+
+# 4. TESTANDO A IA COM NOVAS TRANSAÇÕES
+print("--- Testando o sistema com novas transações ao vivo ---")
+
+# Cenário A: Comprando pão na padaria perto de casa à tarde
+transacao_a = pd.DataFrame([[12.00, 1, 16]], columns=['valor_transacao', 'distancia_km', 'hora_dia'])
+
+# Cenário B: Compra de altíssimo valor, em outro estado, de madrugada
+transacao_b = pd.DataFrame([[7500.00, 800, 3]], columns=['valor_transacao', 'distancia_km', 'hora_dia'])
+
+# Pedindo para a IA prever (predict) os cenários
+previsao_a = modelo_ia.predict(transacao_a)
+previsao_b = modelo_ia.predict(transacao_b)
+
+# 5. EXIBINDO OS RESULTADOS
+def classificar_resultado(previsao, nome_cenario):
+    if previsao[0] == 1:
+        print(f"[{nome_cenario}] ALERTA VERMELHO: A IA bloqueou a transação por suspeita de FRAUDE.")
+    else:
+        print(f"[{nome_cenario}] APROVADA: A IA classificou a transação como LEGÍTIMA.")
+
+classificar_resultado(previsao_a, "Cenário A")
+classificar_resultado(previsao_b, "Cenário B")
